@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Página não encontrada"
+  description="O conteúdo solicitado não foi localizado neste endereço."
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <section class="not-found">
+    <div class="container prose">
+      <h1>Página não encontrada</h1>
+      <p>
+        O endereço acessado não existe ou foi movido. Retorne à página inicial para navegar pelas editorias de terror, suspense, mistério e ficção científica.
+      </p>
+      <p>
+        <a href="/" class="btn-primary">Voltar para a página inicial</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+</style>

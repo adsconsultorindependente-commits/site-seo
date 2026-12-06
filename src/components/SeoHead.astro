@@ -1,0 +1,114 @@
+---
+import { ENV_CONFIG, SITE_CONFIG } from '../config/site';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  ogImage,
+  publishedTime,
+  modifiedTime,
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, ENV_CONFIG.siteUrl).toString();
+const fullTitle = title.includes(SITE_CONFIG.name) ? title : `${title} | ${SITE_CONFIG.name}`;
+const resolvedOgImage = ogImage ? new URL(ogImage, ENV_CONFIG.siteUrl).toString() : undefined;
+
+const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+{ENV_CONFIG.gscVerification && (
+  <meta name="google-site-verification" content={ENV_CONFIG.gscVerification} />
+)}
+
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:site_name" content={SITE_CONFIG.name} />
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+{resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+{publishedTime && <meta property="article:published_time" content={publishedTime} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+<meta name="twitter:card" content={resolvedOgImage ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+{resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+{schemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}
+
+{/* Integracoes futuras carregadas apenas quando variaveis de ambiente forem configuradas */}
+{ENV_CONFIG.gtmId && (
+  <script
+    is:inline
+    define:vars={{ gtmId: ENV_CONFIG.gtmId }}
+  >
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  </script>
+)}
+{ENV_CONFIG.gtmId && (
+  <script async src={`https://www.googletagmanager.com/gtm.js?id=${ENV_CONFIG.gtmId}`} />
+)}
+
+{!ENV_CONFIG.gtmId && ENV_CONFIG.ga4Id && (
+  <>
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${ENV_CONFIG.ga4Id}`} />
+    <script is:inline define:vars={{ ga4Id: ENV_CONFIG.ga4Id }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+      gtag('js', new Date());
+      gtag('config', ga4Id, { anonymize_ip: true });
+    </script>
+  </>
+)}
+
+{ENV_CONFIG.adsenseClientId && (
+  <script
+    async
+    src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ENV_CONFIG.adsenseClientId}`}
+    crossorigin="anonymous"
+  />
+)}

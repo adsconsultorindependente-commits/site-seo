@@ -1,0 +1,175 @@
+---
+import { NAV_LINKS, SITE_CONFIG } from '../config/site';
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand-wordmark" aria-label={`${SITE_CONFIG.name}, página inicial`}>
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>{SITE_CONFIG.name}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Navegação principal">
+      {NAV_LINKS.map((link) => (
+        <a
+          href={link.href}
+          class:list={['nav-link', { 'is-active': currentPath === link.href }]}
+          aria-current={currentPath === link.href ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      aria-label="Abrir menu de navegação"
+    >
+      Menu
+    </button>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Navegação móvel" hidden>
+    <div class="container mobile-nav-inner">
+      {NAV_LINKS.map((link) => (
+        <a
+          href={link.href}
+          class:list={['mobile-nav-link', { 'is-active': currentPath === link.href }]}
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+  </nav>
+</header>
+
+<script>
+  const toggle = document.querySelector('.menu-toggle');
+  const mobileNav = document.getElementById('mobile-nav');
+  if (toggle && mobileNav) {
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      mobileNav.hidden = expanded;
+      toggle.textContent = expanded ? 'Menu' : 'Fechar';
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: rgba(11, 10, 13, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 4.5rem;
+  }
+
+  .brand-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 0.65rem;
+    height: 1.35rem;
+    background-color: var(--accent-wine);
+    display: inline-block;
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+    flex-wrap: nowrap;
+  }
+
+  .nav-link {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+    padding-block: 0.25rem;
+    border-bottom: 2px solid transparent;
+  }
+
+  .nav-link:hover,
+  .nav-link.is-active {
+    color: var(--text-primary);
+  }
+
+  .nav-link.is-active {
+    border-bottom-color: var(--accent-wine);
+  }
+
+  .menu-toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    cursor: pointer;
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+  }
+
+  .mobile-nav-inner {
+    display: flex;
+    flex-direction: column;
+    padding-block: 0.75rem;
+  }
+
+  .mobile-nav-link {
+    padding-block: 0.7rem;
+    font-size: var(--text-body);
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .mobile-nav-link:last-child {
+    border-bottom: none;
+  }
+
+  .mobile-nav-link.is-active,
+  .mobile-nav-link:hover {
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 1024px) {
+    .desktop-nav {
+      display: none;
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+</style>

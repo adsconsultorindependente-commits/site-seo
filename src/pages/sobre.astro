@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="Sobre o portal"
+  description={`Conheça a proposta editorial, os gêneros cobertos e a arquitetura do ${SITE_CONFIG.name}.`}
+  canonicalPath="/sobre/"
+>
+  <section class="legal-page">
+    <div class="container prose">
+      <nav class="breadcrumbs" aria-label="Trilha de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Sobre</span>
+      </nav>
+
+      <h1>Sobre o portal</h1>
+
+      <p>
+        O <strong>{SITE_CONFIG.name}</strong> (nome provisório) é um portal editorial dedicado a cinema e séries de terror, suspense psicológico, mistério, ficção científica e universos compartilhados.
+      </p>
+
+      <h2>O que publicamos</h2>
+      <ul>
+        <li>Análises temáticas de atmosfera, direção, fotografia e construção de tensão.</li>
+        <li>Finais explicados com leitura estruturada de pistas narrativas e arcos.</li>
+        <li>Guias de ordem cronológica e de lançamento para franquias e séries.</li>
+        <li>Curiosidades de produção e listas de recomendações segmentadas por clima e subgênero.</li>
+      </ul>
+
+      <h2>Estado atual do projeto</h2>
+      <p>
+        Esta versão inicial apresenta a arquitetura técnica, o sistema visual e artigos demonstrativos identificados como exemplo. A identidade visual e o nome do portal estão centralizados em configuração própria para substituição rápida antes da publicação definitiva.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+</style>

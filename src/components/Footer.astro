@@ -1,0 +1,137 @@
+---
+import { CATEGORIES, FOOTER_INSTITUTIONAL_LINKS, SITE_CONFIG } from '../config/site';
+
+const currentYear = new Date().getFullYear();
+const categoryList = Object.values(CATEGORIES);
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <p class="footer-title">{SITE_CONFIG.name}</p>
+      <p class="footer-desc">{SITE_CONFIG.tagline}</p>
+      <p class="meta-line">{SITE_CONFIG.provisionalNotice}</p>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Editorias</h2>
+      <ul class="footer-list">
+        <li><a href="/filmes/">Filmes</a></li>
+        <li><a href="/series/">Séries</a></li>
+        {categoryList.map((cat) => (
+          <li><a href={`/categoria/${cat.slug}/`}>{cat.name}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Institucional</h2>
+      <ul class="footer-list">
+        {FOOTER_INSTITUTIONAL_LINKS.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+        <li>
+          <button type="button" class="cookie-reset-btn" data-open-cookie-preferences>
+            Preferências de cookies
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p class="meta-line">
+      © {currentYear} {SITE_CONFIG.name} (identidade provisória). Todos os conteúdos desta edição inicial são demonstrações de exemplo.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 3rem;
+    padding-block: 3.5rem 2rem;
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .footer-title {
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.65rem;
+  }
+
+  .footer-desc {
+    color: var(--text-muted);
+    max-width: 42ch;
+    font-size: var(--text-sm);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-heading {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+  }
+
+  .footer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .footer-list li {
+    margin-bottom: 0.55rem;
+    font-size: var(--text-sm);
+  }
+
+  .footer-list a {
+    color: var(--text-muted);
+  }
+
+  .footer-list a:hover {
+    color: var(--text-primary);
+  }
+
+  .cookie-reset-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    text-align: left;
+    transition: color 180ms var(--ease-out);
+  }
+
+  .cookie-reset-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .footer-bottom {
+    padding-top: 1.5rem;
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+
+  @media (max-width: 800px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="Política de privacidade"
+  description={`Informações sobre coleta de dados, cookies, consentimento, Google Analytics e Google AdSense no ${SITE_CONFIG.name}.`}
+  canonicalPath="/politica-de-privacidade/"
+>
+  <section class="legal-page">
+    <div class="container prose">
+      <nav class="breadcrumbs" aria-label="Trilha de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Política de privacidade</span>
+      </nav>
+
+      <h1>Política de privacidade</h1>
+
+      <p>
+        Esta Política de Privacidade descreve como o <strong>{SITE_CONFIG.name}</strong> trata informações de navegação, cookies e preferências de consentimento.
+      </p>
+
+      <h2>1. Cookies essenciais e preferências</h2>
+      <p>
+        Utilizamos armazenamento local no navegador para registrar sua escolha de consentimento de cookies. Essa informação não identifica o visitante pessoalmente e serve apenas para respeitar sua preferência nas visitas seguintes.
+      </p>
+
+      <h2>2. Métricas de audiência (Google Analytics 4 e Google Tag Manager)</h2>
+      <p>
+        Quando ativados em produção por meio das variáveis de ambiente do portal, o Google Analytics 4 e o Google Tag Manager operam em conformidade com o estado de consentimento selecionado pelo visitante. Caso você escolha apenas cookies essenciais, o armazenamento analítico permanece desativado.
+      </p>
+
+      <h2>3. Publicidade (Google AdSense)</h2>
+      <p>
+        Em ambiente de produção com Google AdSense habilitado, fornecedores terceiros, incluindo o Google, podem utilizar cookies para exibir anúncios com base em visitas anteriores, sujeitos às suas escolhas no banner de consentimento e às configurações da sua conta Google.
+      </p>
+
+      <h2>4. Gerenciamento de consentimento</h2>
+      <p>
+        Você pode revisar ou alterar sua escolha de cookies a qualquer momento clicando em "Preferências de cookies" no rodapé de qualquer página.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+</style>

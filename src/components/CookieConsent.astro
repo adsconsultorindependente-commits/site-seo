@@ -1,0 +1,150 @@
+<aside
+  id="cookie-consent-banner"
+  class="cookie-banner"
+  role="dialog"
+  aria-live="polite"
+  aria-label="Preferências de privacidade e cookies"
+  hidden
+>
+  <div class="container cookie-inner">
+    <div class="cookie-copy">
+      <p class="cookie-title">Privacidade e cookies</p>
+      <p class="cookie-text">
+        Utilizamos cookies essenciais para o funcionamento do portal e, mediante seu consentimento, recursos futuros de análise de audiência e publicidade. Leia a <a href="/politica-de-privacidade/">Política de privacidade</a>.
+      </p>
+    </div>
+
+    <div class="cookie-actions">
+      <button type="button" class="cookie-btn cookie-btn--secondary" data-consent-choice="essential">
+        Apenas essenciais
+      </button>
+      <button type="button" class="btn-primary" data-consent-choice="all">
+        Aceitar todos
+      </button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  const STORAGE_KEY = 'portal_cookie_consent_v1';
+  const banner = document.getElementById('cookie-consent-banner');
+
+  function applyConsent(choice) {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ choice, updatedAt: new Date().toISOString() }),
+      );
+    } catch {
+      // Ignora erro caso armazenamento local esteja restrito
+    }
+
+    if (typeof window.gtag === 'function') {
+      const granted = choice === 'all' ? 'granted' : 'denied';
+      window.gtag('consent', 'update', {
+        analytics_storage: granted,
+        ad_storage: granted,
+        ad_user_data: granted,
+        ad_personalization: granted,
+      });
+    }
+
+    if (banner) {
+      banner.hidden = true;
+    }
+  }
+
+  if (banner) {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      saved = null;
+    }
+
+    if (!saved) {
+      banner.hidden = false;
+    }
+
+    banner.querySelectorAll('[data-consent-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const choice = btn.getAttribute('data-consent-choice');
+        if (choice === 'all' || choice === 'essential') {
+          applyConsent(choice);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-open-cookie-preferences]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        banner.hidden = false;
+      });
+    });
+  }
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    padding-block: 1.15rem;
+  }
+
+  .cookie-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .cookie-copy {
+    max-width: 62ch;
+  }
+
+  .cookie-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    font-size: var(--text-body);
+  }
+
+  .cookie-text {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .cookie-text a {
+    color: var(--accent-crimson);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .cookie-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .cookie-btn--secondary {
+    padding: 0.75rem 1.25rem;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 180ms var(--ease-out);
+  }
+
+  .cookie-btn--secondary:hover {
+    border-color: var(--text-primary);
+  }
+</style>

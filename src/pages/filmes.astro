@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { ENV_CONFIG, SITE_CONFIG } from '../config/site';
+import { filterByMedia, getAllArticles } from '../lib/articles';
+
+const allArticles = await getAllArticles();
+const filmArticles = filterByMedia(allArticles, 'filme');
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: ENV_CONFIG.siteUrl },
+    { '@type': 'ListItem', position: 2, name: 'Filmes', item: `${ENV_CONFIG.siteUrl}/filmes/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Filmes de terror, suspense, mistério e ficção científica"
+  description={`Análises, finais explicados, guias cronológicos e recomendações de filmes no ${SITE_CONFIG.name}.`}
+  canonicalPath="/filmes/"
+  jsonLd={breadcrumbSchema}
+>
+  <section class="page-intro">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Trilha de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Filmes</span>
+      </nav>
+      <h1>Filmes</h1>
+      <p class="page-lead">
+        Ensaios editoriais, explicações de desfechos, ordens cronológicas e listas curadas de cinema de gênero.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="editorial-grid">
+        {filmArticles.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    padding-block: clamp(2rem, 4vw, 3rem);
+  }
+
+  .page-lead {
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import { CATEGORIES, FORMAT_LABELS } from '../config/site';
+import { formatDatePtBr, type ArticleEntry } from '../lib/articles';
+
+export interface Props {
+  article: ArticleEntry;
+  compact?: boolean;
+}
+
+const { article, compact = false } = Astro.props;
+const { data, id } = article;
+const categoryName = CATEGORIES[data.category].name;
+const formatLabel = FORMAT_LABELS[data.format];
+---
+
+<article class:list={['editorial-card', { 'editorial-card--compact': compact }]}>
+  <a href={`/artigos/${id}/`} class="card-media-link">
+    <Image
+      src={data.coverImage}
+      alt={data.coverAlt}
+      widths={[480, 760]}
+      sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
+      class="card-image"
+    />
+  </a>
+
+  <div class="card-body">
+    <p class="meta-line card-meta">
+      <span>{categoryName}</span>
+      <span aria-hidden="true">·</span>
+      <span>{formatLabel}</span>
+      {data.isExample && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>Exemplo</span>
+        </>
+      )}
+    </p>
+
+    <h3 class="card-title">
+      <a href={`/artigos/${id}/`}>{data.title}</a>
+    </h3>
+
+    {!compact && <p class="card-excerpt">{data.intro}</p>}
+
+    <p class="meta-line card-footer">
+      <time datetime={data.publishedAt.toISOString()}>{formatDatePtBr(data.publishedAt)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{data.readingMinutes} min de leitura</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .editorial-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .card-media-link {
+    display: block;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    aspect-ratio: 16 / 9;
+  }
+
+  .card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .editorial-card:hover .card-image {
+    transform: scale(1.02);
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    line-height: 1.18;
+    font-weight: 600;
+  }
+
+  .card-title a:hover {
+    color: var(--accent-crimson);
+  }
+
+  .card-excerpt {
+    font-size: var(--text-body);
+    color: var(--text-muted);
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0.2rem 0 0;
+  }
+</style>

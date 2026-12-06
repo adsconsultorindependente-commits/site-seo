@@ -1,0 +1,62 @@
+---
+export interface Props {
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+}
+
+const { currentPage, totalPages, basePath } = Astro.props;
+
+function pageHref(page: number): string {
+  if (page <= 1) return basePath;
+  return `${basePath}pagina/${page}/`;
+}
+---
+
+{totalPages > 1 && (
+  <nav class="pagination" aria-label="Paginação de artigos">
+    {currentPage > 1 ? (
+      <a href={pageHref(currentPage - 1)} class="pagination-link">
+        Anterior
+      </a>
+    ) : (
+      <span class="pagination-disabled">Anterior</span>
+    )}
+
+    <span class="meta-line">
+      Página {currentPage} de {totalPages}
+    </span>
+
+    {currentPage < totalPages ? (
+      <a href={pageHref(currentPage + 1)} class="pagination-link">
+        Próxima
+      </a>
+    ) : (
+      <span class="pagination-disabled">Próxima</span>
+    )}
+  </nav>
+)}
+
+<style>
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .pagination-link {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent-crimson);
+  }
+
+  .pagination-disabled {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    opacity: 0.5;
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="Política editorial"
+  description={`Critérios de apuração, transparência, correções e independência editorial do ${SITE_CONFIG.name}.`}
+  canonicalPath="/politica-editorial/"
+>
+  <section class="legal-page">
+    <div class="container prose">
+      <nav class="breadcrumbs" aria-label="Trilha de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Política editorial</span>
+      </nav>
+
+      <h1>Política editorial</h1>
+
+      <p>
+        A linha editorial do <strong>{SITE_CONFIG.name}</strong> prioriza clareza analítica, respeito à experiência do leitor e separação objetiva entre fatos de produção e interpretação crítica.
+      </p>
+
+      <h2>1. Avisos de spoiler e estrutura</h2>
+      <p>
+        Artigos nos formatos de final explicado e análise de arco narrativo indicam claramente onde começam as discussões sobre desfechos, permitindo que o leitor navegue pelo índice sem surpresas.
+      </p>
+
+      <h2>2. Fontes e verificação</h2>
+      <p>
+        Informações sobre cronologia, créditos de direção, datas de estreia e dados de produção devem se apoiar em fontes verificáveis listadas ao final de cada matéria. Não publicamos rumores não confirmados como fatos nem inventamos dados de disponibilidade em catálogos de streaming.
+      </p>
+
+      <h2>3. Independência comercial</h2>
+      <p>
+        A eventual exibição de anúncios via Google AdSense não interfere na seleção de pautas, na ordem de recomendações ou nas análises publicadas pelo portal.
+      </p>
+
+      <h2>4. Correções e atualizações</h2>
+      <p>
+        Quando um guia cronológico ou análise recebe correção relevante ou atualização por novos lançamentos, a data de atualização é exibida no cabeçalho do artigo.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+</style>

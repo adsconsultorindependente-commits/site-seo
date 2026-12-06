@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import { ARTICLES_PER_PAGE, CATEGORIES, ENV_CONFIG, type CategorySlug } from '../../config/site';
+import { filterByCategory, getAllArticles } from '../../lib/articles';
+
+export async function getStaticPaths() {
+  return (Object.keys(CATEGORIES) as CategorySlug[]).map((slug) => ({
+    params: { categoria: slug },
+  }));
+}
+
+const { categoria } = Astro.params as { categoria: CategorySlug };
+const categoryMeta = CATEGORIES[categoria];
+const allArticles = await getAllArticles();
+const filtered = filterByCategory(allArticles, categoria);
+const totalPages = Math.max(1, Math.ceil(filtered.length / ARTICLES_PER_PAGE));
+const pageArticles = filtered.slice(0, ARTICLES_PER_PAGE);
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: ENV_CONFIG.siteUrl },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: categoryMeta.name,
+      item: `${ENV_CONFIG.siteUrl}/categoria/${categoria}/`,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={categoryMeta.title}
+  description={categoryMeta.description}
+  canonicalPath={`/categoria/${categoria}/`}
+  jsonLd={breadcrumbSchema}
+>
+  <section class="page-intro">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Trilha de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>{categoryMeta.name}</span>
+      </nav>
+      <h1>{categoryMeta.name}</h1>
+      <p class="page-lead">{categoryMeta.description}</p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="editorial-grid">
+        {pageArticles.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+
+      <Pagination
+        currentPage={1}
+        totalPages={totalPages}
+        basePath={`/categoria/${categoria}/`}
+      />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    padding-block: clamp(2rem, 4vw, 3rem);
+  }
+
+  .page-lead {
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+</style>

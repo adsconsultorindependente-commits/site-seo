@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="Contato"
+  description={`Canais de contato editorial, correções e parcerias do ${SITE_CONFIG.name}.`}
+  canonicalPath="/contato/"
+>
+  <section class="legal-page">
+    <div class="container prose">
+      <nav class="breadcrumbs" aria-label="Trilha de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Contato</span>
+      </nav>
+
+      <h1>Contato</h1>
+
+      <p>
+        Para sugestões de pauta, apontamento de correções em guias cronológicos, solicitações de privacidade ou contato comercial, utilize o canal oficial abaixo.
+      </p>
+
+      <h2>Canal editorial provisório</h2>
+      <p>
+        E-mail de referência: <code>{SITE_CONFIG.contactEmail}</code>
+      </p>
+      <p>
+        Substitua este endereço pelo e-mail definitivo do domínio em <code>src/config/site.ts</code> antes de publicar o portal em produção.
+      </p>
+
+      <h2>Prazos de resposta</h2>
+      <p>
+        Mensagens relacionadas a correções factuais, créditos de imagens ou solicitações de dados pessoais têm prioridade na fila editorial.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+</style>

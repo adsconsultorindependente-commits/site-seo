@@ -1,0 +1,273 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { CATEGORIES, ENV_CONFIG, FORMAT_LABELS, SITE_CONFIG } from '../config/site';
+import {
+  filterByFormat,
+  formatDatePtBr,
+  getAllArticles,
+} from '../lib/articles';
+
+const allArticles = await getAllArticles();
+const leadArticle = allArticles.find((a) => a.data.featured) ?? allArticles[0];
+const recentArticles = allArticles.filter((a) => a.id !== leadArticle?.id).slice(0, 3);
+const guides = filterByFormat(allArticles, 'guia-cronologico').slice(0, 3);
+const endings = filterByFormat(allArticles, 'final-explicado').slice(0, 3);
+const recommendations = filterByFormat(allArticles, 'recomendacoes').slice(0, 3);
+const categoryList = Object.values(CATEGORIES);
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_CONFIG.name,
+  url: ENV_CONFIG.siteUrl,
+  description: SITE_CONFIG.description,
+  inLanguage: 'pt-BR',
+};
+---
+
+<BaseLayout
+  title={`${SITE_CONFIG.name}: Terror, Suspense, Mistério e Ficção Científica`}
+  description={SITE_CONFIG.description}
+  canonicalPath="/"
+  jsonLd={websiteSchema}
+>
+  {leadArticle && (
+    <section class="lead-editorial" aria-label="Destaque editorial principal">
+      <div class="container lead-grid">
+        <div class="lead-content">
+          <p class="meta-line lead-meta">
+            <span>{CATEGORIES[leadArticle.data.category].name}</span>
+            <span aria-hidden="true">·</span>
+            <span>{FORMAT_LABELS[leadArticle.data.format]}</span>
+            {leadArticle.data.isExample && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Artigo demonstrativo</span>
+              </>
+            )}
+          </p>
+
+          <h1>
+            <a href={`/artigos/${leadArticle.id}/`}>{leadArticle.data.title}</a>
+          </h1>
+
+          <p class="lead-intro">{leadArticle.data.intro}</p>
+
+          <p class="meta-line lead-byline">
+            <span>Por {leadArticle.data.author}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime={leadArticle.data.publishedAt.toISOString()}>
+              {formatDatePtBr(leadArticle.data.publishedAt)}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>{leadArticle.data.readingMinutes} min de leitura</span>
+          </p>
+
+          <div class="lead-action">
+            <a href={`/artigos/${leadArticle.id}/`} class="btn-primary">
+              Ler análise completa
+            </a>
+          </div>
+        </div>
+
+        <a href={`/artigos/${leadArticle.id}/`} class="lead-media">
+          <Image
+            src={leadArticle.data.coverImage}
+            alt={leadArticle.data.coverAlt}
+            widths={[640, 1100]}
+            sizes="(max-width: 960px) 100vw, 54vw"
+            loading="eager"
+            fetchpriority="high"
+            class="lead-image"
+          />
+        </a>
+      </div>
+    </section>
+  )}
+
+  <section class="section-block" aria-labelledby="sec-recentes">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="sec-recentes">Artigos recentes</h2>
+        <a href="/filmes/" class="section-link">Explorar catálogo de filmes</a>
+      </div>
+
+      <div class="editorial-grid">
+        {recentArticles.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {guides.length > 0 && (
+    <section class="section-block" aria-labelledby="sec-guias">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="sec-guias">Guias de filmes e franquias</h2>
+          <a href="/categoria/ordem-cronologica/" class="section-link">Ver todos os guias</a>
+        </div>
+
+        <div class="editorial-grid editorial-grid--two">
+          {guides.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {endings.length > 0 && (
+    <section class="section-block" aria-labelledby="sec-finais">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="sec-finais">Finais explicados</h2>
+          <a href="/categoria/finais-explicados/" class="section-link">Ver todos os finais explicados</a>
+        </div>
+
+        <div class="editorial-grid editorial-grid--two">
+          {endings.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {recommendations.length > 0 && (
+    <section class="section-block" aria-labelledby="sec-recomendacoes">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="sec-recomendacoes">Recomendações de filmes</h2>
+          <a href="/categoria/suspense-e-misterio/" class="section-link">Ver suspense e mistério</a>
+        </div>
+
+        <div class="editorial-grid editorial-grid--two">
+          {recommendations.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section-block" aria-labelledby="sec-categorias">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="sec-categorias">Categorias principais</h2>
+      </div>
+
+      <div class="categories-list">
+        {categoryList.map((cat) => (
+          <a href={`/categoria/${cat.slug}/`} class="category-row">
+            <h3 class="category-name">{cat.name}</h3>
+            <p class="category-desc">{cat.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead-editorial {
+    padding-block: clamp(2rem, 4.5vw, 3.5rem);
+  }
+
+  .lead-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: clamp(1.75rem, 4vw, 3.25rem);
+    align-items: center;
+  }
+
+  .lead-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .lead-meta,
+  .lead-byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .lead-content h1 a:hover {
+    color: var(--accent-crimson);
+  }
+
+  .lead-intro {
+    color: var(--text-muted);
+    max-width: 52ch;
+    margin: 0;
+  }
+
+  .lead-action {
+    margin-top: 0.35rem;
+  }
+
+  .lead-media {
+    display: block;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    aspect-ratio: 16 / 9;
+  }
+
+  .lead-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .categories-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem 2rem;
+  }
+
+  .category-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid var(--border-subtle);
+    transition: border-color 180ms var(--ease-out);
+  }
+
+  .category-row:hover {
+    border-top-color: var(--accent-wine);
+  }
+
+  .category-name {
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    color: var(--text-primary);
+  }
+
+  .category-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 960px) {
+    .lead-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .lead-media {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .categories-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
